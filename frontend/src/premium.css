@@ -1,0 +1,311 @@
+/* =====================================================================
+   FLAGSHIP PREMIUM LAYER  —  loaded LAST, refines the existing system.
+   Additive only: upgrades glass depth, typography rhythm, alignment,
+   motion, and the auth experience. It re-declares a handful of existing
+   selectors to enhance them (equal specificity, later import wins) and
+   never removes structure or changes markup contracts.
+   ===================================================================== */
+
+/* ── DESIGN TOKENS (additive) ─────────────────────────────────────── */
+:root {
+  /* Was referenced by Security.jsx timeline but never defined -> rendered
+     transparent. Defining it here fixes that latent theme bug. */
+  --surface: rgba(255, 255, 255, 0.75);
+  --surface-2: rgba(255, 255, 255, 0.55);
+
+  /* Consistent 4pt spacing scale for a deliberate, non-random rhythm */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Layered depth + glossy inner highlight ring */
+  --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 36px 90px rgba(15, 23, 42, 0.14);
+  --ring-light: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --glass-saturate: saturate(180%);
+  --ease-spring: cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+body.dark {
+  --surface: rgba(15, 23, 42, 0.72);
+  --surface-2: rgba(15, 23, 42, 0.5);
+  --ring-light: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* ── GLOBAL POLISH ────────────────────────────────────────────────── */
+html { scroll-behavior: smooth; }
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Refined, accessible focus ring */
+*:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ── PREMIUM GLASS SURFACES (enhance existing) ────────────────────── */
+.card,
+.glass-card,
+.stat-card,
+.hero-card,
+.modal,
+.login,
+.search-suggestions,
+.quick-action {
+  backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  -webkit-backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  box-shadow: var(--shadow), var(--ring-light);
+}
+
+/* Deeper, softer lift on the primary panels */
+.card:hover {
+  box-shadow: var(--shadow-lg), var(--ring-light);
+}
+
+/* ── TYPOGRAPHY: Apple-level rhythm ───────────────────────────────── */
+h1, h2, h3, h4 {
+  text-wrap: balance;
+}
+
+h1 { letter-spacing: -0.03em; line-height: 1.12; }
+h2 { line-height: 1.18; }
+h3 { line-height: 1.25; }
+
+p,
+.field-hint,
+.hero-copy {
+  line-height: 1.65;
+}
+
+.hero-copy { line-height: 1.72; }
+
+/* ── ALIGNMENT: consistent vertical rhythm, no trailing gaps ──────── */
+.card > :last-child,
+.settings-section:last-child,
+.settings-section > :last-child {
+  margin-bottom: 0;
+}
+
+/* Premium settings cards: pin the action to the bottom so a grid of
+   cards with uneven description lengths keeps its buttons perfectly aligned */
+.glass-card { justify-content: flex-start; }
+.glass-card .card-action { margin-top: auto; align-self: flex-start; }
+
+/* Equal-height grids already stretch; guarantee inner content can shrink */
+.dashboard-grid > *,
+.cards-grid > *,
+.stats-row > *,
+.quick-actions > * { min-width: 0; }
+
+/* ── MOTION (flagship, GPU-friendly, reduced-motion safe) ─────────── */
+@media (prefers-reduced-motion: no-preference) {
+  /* Page/route entrance — new cards mount on each navigation and rise in */
+  .card,
+  .hero-card,
+  .glass-card,
+  .stat-card,
+  .quick-action,
+  .empty-state {
+    animation: premiumRise 0.45s var(--ease-spring) both;
+    will-change: transform, opacity;
+  }
+
+  /* Subtle stagger across grids for a choreographed feel */
+  .dashboard-grid > *:nth-child(2),
+  .cards-grid > *:nth-child(2),
+  .stats-row > *:nth-child(2) { animation-delay: 0.05s; }
+  .dashboard-grid > *:nth-child(3),
+  .cards-grid > *:nth-child(3),
+  .stats-row > *:nth-child(3) { animation-delay: 0.10s; }
+  .dashboard-grid > *:nth-child(4),
+  .cards-grid > *:nth-child(4),
+  .stats-row > *:nth-child(4) { animation-delay: 0.15s; }
+  .cards-grid > *:nth-child(5) { animation-delay: 0.20s; }
+  .cards-grid > *:nth-child(6) { animation-delay: 0.25s; }
+  .cards-grid > *:nth-child(7) { animation-delay: 0.30s; }
+
+  /* Sidebar links cascade in on load */
+  .sidebar a { animation: premiumFade 0.4s ease both; }
+
+  /* Buttons get a crisp, springy press */
+  button { transition: transform 0.18s var(--ease-spring), box-shadow 0.25s ease, filter 0.25s ease, background 0.25s ease; }
+}
+
+@keyframes premiumRise {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes premiumFade {
+  from { opacity: 0; transform: translateX(-6px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ── PREMIUM AUTH EXPERIENCE (Login / Register landing) ───────────── */
+.auth-shell {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* Left: product / marketing aside */
+.auth-aside {
+  position: relative;
+  overflow: hidden;
+  padding: 56px 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+  color: #f8fafc;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.30), transparent 45%),
+    radial-gradient(circle at 100% 100%, rgba(139, 92, 246, 0.24), transparent 45%),
+    var(--sidebar-bg);
+}
+
+.auth-aside::after {
+  /* ambient floating glow orb */
+  content: "";
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  right: -120px;
+  top: -120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.35), transparent 70%);
+  filter: blur(20px);
+  pointer-events: none;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+  z-index: 1;
+}
+
+.auth-brand .brand-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+  background: linear-gradient(135deg, var(--accent), #8b5cf6);
+  box-shadow: 0 10px 30px var(--accent-glow);
+}
+
+.auth-headline {
+  z-index: 1;
+  font-size: clamp(1.9rem, 2.6vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  max-width: 18ch;
+}
+
+.auth-subhead {
+  z-index: 1;
+  color: rgba(248, 250, 252, 0.72);
+  font-size: 1.02rem;
+  line-height: 1.7;
+  max-width: 46ch;
+  margin: -12px 0 4px;
+}
+
+.auth-features {
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 22px;
+  margin-top: 6px;
+}
+
+.auth-feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.auth-feature .af-icon {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.auth-feature .af-title {
+  font-weight: 700;
+  font-size: 0.92rem;
+  margin-bottom: 2px;
+}
+
+.auth-feature .af-desc {
+  font-size: 0.8rem;
+  color: rgba(248, 250, 252, 0.62);
+  line-height: 1.5;
+}
+
+.auth-trust {
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.auth-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 99px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: rgba(248, 250, 252, 0.85);
+}
+
+/* Right: the actual auth form */
+.auth-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+}
+
+.auth-shell .login {
+  margin: 0;
+  width: min(440px, 100%);
+  animation: premiumRise 0.5s var(--ease-spring) both;
+}
+
+/* Responsive: collapse to a single, focused column on tablet/mobile */
+@media (max-width: 920px) {
+  .auth-shell { grid-template-columns: 1fr; }
+  .auth-aside { display: none; }
+  .auth-main { padding: 32px 16px; }
+}

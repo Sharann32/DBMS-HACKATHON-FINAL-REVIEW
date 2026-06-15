@@ -1,0 +1,11 @@
+package com.example.backend.repository;
+
+import com.example.backend.model.UserSession;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.Optional;
+
+public interface UserSessionRepository extends JpaRepository<UserSession, Long> {
+    Optional<UserSession> findBySessionToken(String token);
+    void deleteByUserId(Long userId);
+    java.util.List<UserSession> findByUserIdOrderByCreatedAtDesc(Long userId);
+}

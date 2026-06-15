@@ -1,0 +1,17 @@
+{
+  "folders": [
+    {
+      "path": ".",
+      "name": "frontend"
+    },
+    {
+      "path": "backend",
+      "name": "backend"
+    }
+  ],
+  "settings": {
+    "java.project.sourcePaths": [
+      "backend/src/main/java"
+    ]
+  }
+}
